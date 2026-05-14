@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  floci:
+    image: floci/floci:latest
+    container_name: floci_lab
+    ports:
+      - "4566:4566"            # AWS API
+      - "4510-4559:4510-4559"  # Service port range
+    environment:
+      - SERVICES=iam,s3,sts,eks,lambda,ec2,cloudwatch
+      - DEBUG=1
+      - DATA_DIR=/tmp/floci
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "./floci_data:/tmp/floci"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  fluent-bit:
+    image: fluent/fluent-bit:latest
+    container_name: fluent_bit_shipper
+    volumes:
+      - "./fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf"
+      - "/var/lib/docker/containers:/var/lib/docker/containers:ro"
+    depends_on:
+      - floci
+    environment:
+      - SIEM_HOST=host.docker.internal

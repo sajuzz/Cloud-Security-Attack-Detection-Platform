@@ -1,0 +1,16 @@
+# Local Data
+floci_data/
+*.log
+*.zip
+
+# Credentials (Safety first)
+stolen_secrets.txt
+stolen_salaries.txt
+cards.txt
+salaries.txt
+secrets.txt
+
+# WSL/Linux temp
+*.swp
+*~
+.DS_Store
